@@ -3,6 +3,7 @@
 import { FormEvent, useState } from "react";
 import Link from "next/link";
 import { StoreHeader } from "@/components/StoreHeader";
+import { useToast } from "@/components/ToastProvider";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -14,6 +15,7 @@ import type { CreateOrderPayload, Order } from "@/types/api";
 export default function CheckoutPage() {
   const cart = useCart();
   const order = useApiMutation<Order, CreateOrderPayload>();
+  const { notify } = useToast();
   const [address, setAddress] = useState("");
   const [note, setNote] = useState("");
   const [createdOrderId, setCreatedOrderId] = useState<number | null>(null);
@@ -37,8 +39,17 @@ export default function CheckoutPage() {
 
       setCreatedOrderId(result.id);
       cart.clear();
-    } catch {
-      // Error state is handled by useApiMutation.
+      notify({
+        message: `Đơn hàng #${result.id} đã được tạo thành công.`,
+        title: "Đặt hàng thành công",
+        type: "success",
+      });
+    } catch (err) {
+      notify({
+        message: err instanceof Error ? err.message : "Không thể tạo đơn hàng.",
+        title: "Đặt hàng thất bại",
+        type: "error",
+      });
     }
   }
 
