@@ -1,15 +1,17 @@
 "use client";
 
-import { Search, SlidersHorizontal } from "lucide-react";
-import { useMemo, useState } from "react";
+import { PackageSearch, RotateCcw } from "lucide-react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import { ProductCard } from "@/components/ProductCard";
+import { ProductPagination } from "@/components/ProductPagination";
+import { ProductFilters, type ProductFilterValues } from "@/components/ProductFilters";
 import { StoreHeader } from "@/components/StoreHeader";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Select } from "@/components/ui/select";
 import { useApiResource } from "@/hooks/useApiResource";
-import type { PageResult, Product } from "@/types/api";
+import type { Category, PageResult, Product } from "@/types/api";
+
+type Collection<T> = PageResult<T> | T[] | null;
 
 const origins = ["Korea", "Vietnam", "China"];
 const sortOptions = [
@@ -19,132 +21,149 @@ const sortOptions = [
   { label: "Ten A-Z", value: "name,asc" },
 ];
 
+function getItems<T>(data: Collection<T>) {
+  if (!data) {
+    return [];
+  }
+
+  return Array.isArray(data) ? data : data.content ?? [];
+}
+
 export default function ProductsPage() {
+  return (
+    <Suspense fallback={null}>
+      <ProductsContent />
+    </Suspense>
+  );
+}
+
+function ProductsContent() {
+  const searchParams = useSearchParams();
   const [search, setSearch] = useState("");
   const [origin, setOrigin] = useState("");
+  const [brand, setBrand] = useState("");
+  const [categoryId, setCategoryId] = useState("");
   const [sort, setSort] = useState("id,desc");
   const [maxPrice, setMaxPrice] = useState("");
+  const [page, setPage] = useState(0);
+  const [size, setSize] = useState(12);
+    queueMicrotask(() => {
+      setOrigin(searchParams.get("origin") ?? "");
+      setBrand(searchParams.get("brand") ?? "");
+      setCategoryId(searchParams.get("categoryId") ?? "");
+      setPage(0);
+    });
+  }, [searchParams]);
 
   const query = useMemo(
     () => ({
-      page: 0,
-      size: 24,
+      page,
+      size,
       search,
       sort,
       ...(origin ? { origin } : {}),
+      ...(brand ? { brand } : {}),
+      ...(categoryId ? { categoryId } : {}),
     }),
-    [origin, search, sort],
+    [brand, categoryId, origin, page, search, size, sort],
   );
 
   const products = useApiResource<PageResult<Product>>({
     path: "/api/products",
     query,
   });
+  const categoriesResource = useApiResource<Collection<Category>>({
+    path: "/api/storefront/categories",
+  });
+  const brandProductsResource = useApiResource<Collection<Product>>({
+    path: "/api/products",
+    query: { page: 0, size: 100, sort: "brand,asc" },
+  });
 
-  const filteredProducts = (products.data?.content ?? []).filter((product) => {
+  const categories = useMemo(
+    () => getItems(categoriesResource.data).filter((item) => item.active !== false),
+    [categoriesResource.data],
+  );
+  const brands = useMemo(
+    () =>
+      Array.from(
+        new Set(
+          getItems(brandProductsResource.data)
+            .map((item) => item.brand?.trim())
+            .filter((item): item is string => Boolean(item)),
+        ),
+      ),
+    [brandProductsResource.data],
+  );
+
+  const pageResult = products.data;
+  const filteredProducts = (pageResult?.content ?? []).filter((product) => {
     if (!maxPrice) {
       return true;
     }
 
     return Number(product.price ?? 0) <= Number(maxPrice);
   });
+  const totalPages = Math.max(pageResult?.totalPages ?? 1, 1);
+  const totalElements = pageResult?.totalElements ?? filteredProducts.length;
+
+  const updateFilters = (values: Partial<ProductFilterValues>) => {
+    if (values.search !== undefined) setSearch(values.search);
+    if (values.origin !== undefined) setOrigin(values.origin);
+    if (values.brand !== undefined) setBrand(values.brand);
+    if (values.categoryId !== undefined) setCategoryId(values.categoryId);
+    if (values.maxPrice !== undefined) setMaxPrice(values.maxPrice);
+    if (values.sort !== undefined) setSort(values.sort);
+    setPage(0);
+  };
+
+  const resetFilters = () => {
+    setSearch("");
+    setOrigin("");
+    setBrand("");
+    setCategoryId("");
+    setMaxPrice("");
+    setSort("id,desc");
+    setPage(0);
+  };
 
   return (
     <main className="min-h-screen bg-slate-50 text-slate-950">
       <StoreHeader />
-      <div className="mx-auto grid max-w-7xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[280px_1fr] lg:px-8">
+          <p className="text-sm font-medium uppercase text-rose-700">Cửa hàng</p>
+                Lọc nhanh theo danh mục, brand, xuất xứ, mức giá và cách sắp xếp để tìm item phù hợp.
+      <div className="mx-auto grid max-w-7xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[340px_1fr] lg:px-8">
         <aside>
-          <Card className="sticky top-20">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <SlidersHorizontal className="h-4 w-4" />
-                Bo loc
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <label className="block text-sm font-medium text-slate-700">
-                Tim kiem
-                <div className="relative mt-1">
-                  <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                  <Input
-                    className="pl-9"
-                    onChange={(event) => setSearch(event.target.value)}
-                    placeholder="Ten san pham"
-                    value={search}
-                  />
-                </div>
-              </label>
-              <label className="block text-sm font-medium text-slate-700">
-                Xuat xu
-                <Select
-                  className="mt-1"
-                  onChange={(event) => setOrigin(event.target.value)}
-                  value={origin}
-                >
-                  <option value="">Tat ca</option>
-                  {origins.map((item) => (
-                    <option key={item} value={item}>
-                      {item}
-                    </option>
-                  ))}
-                </Select>
-              </label>
-              <label className="block text-sm font-medium text-slate-700">
-                Gia toi da
-                <Input
-                  className="mt-1"
-                  min={0}
-                  onChange={(event) => setMaxPrice(event.target.value)}
-                  placeholder="1000000"
-                  type="number"
-                  value={maxPrice}
-                />
-              </label>
-              <label className="block text-sm font-medium text-slate-700">
-                Sap xep
-                <Select
-                  className="mt-1"
-                  onChange={(event) => setSort(event.target.value)}
-                  value={sort}
-                >
-                  {sortOptions.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </Select>
-              </label>
-              <Button
-                className="w-full"
-                variant="outline"
-                onClick={() => {
-                  setSearch("");
-                  setOrigin("");
-                  setMaxPrice("");
-                  setSort("id,desc");
-                }}
-              >
-                Xoa bo loc
-              </Button>
-            </CardContent>
-          </Card>
+          <ProductFilters
+            brand={brand}
+            brands={brands}
+            categories={categories}
+            categoryId={categoryId}
+            maxPrice={maxPrice}
+            onReset={resetFilters}
+            onUpdate={updateFilters}
+            origin={origin}
+            origins={origins}
+            search={search}
+            sort={sort}
+            sortOptions={sortOptions}
+          />
         </aside>
 
         <section>
-          <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <h1 className="text-2xl font-semibold tracking-tight">San pham</h1>
-              <p className="mt-1 text-sm text-slate-600">
-                Du lieu duoc fetch tu API /api/products.
-              </p>
-            </div>
-            <Button variant="outline" onClick={products.revalidate}>
-              Tai lai
-            </Button>
+          <div className="mb-5">
+            <ProductPagination
+              page={page}
+              setPage={setPage}
+              setSize={setSize}
+              size={size}
+              totalElements={totalElements}
+              totalPages={totalPages}
+            />
           </div>
 
           {products.error ? (
-            <div className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+            <div className="mb-5 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
               {products.error}. Hay dang nhap admin de co token neu API dang bao ve route.
             </div>
           ) : null}
@@ -152,8 +171,10 @@ export default function ProductsPage() {
           {products.isLoading ? (
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {Array.from({ length: 6 }).map((_, index) => (
-                <div key={index} className="h-96 animate-pulse rounded-lg bg-slate-200" />
+                <div key={index} className="h-96 animate-pulse rounded-lg bg-stone-200" />
               ))}
+                  Thử bỏ bớt bộ lọc, đổi từ khóa tìm kiếm hoặc tải lại danh sách.
+                <Button className="mt-5" variant="outline" onClick={resetFilters}>
             </div>
           ) : (
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -162,6 +183,17 @@ export default function ProductsPage() {
               ))}
             </div>
           )}
+
+          <div className="mt-6">
+            <ProductPagination
+              page={page}
+              setPage={setPage}
+              setSize={setSize}
+              size={size}
+              totalElements={totalElements}
+              totalPages={totalPages}
+            />
+          </div>
         </section>
       </div>
     </main>
