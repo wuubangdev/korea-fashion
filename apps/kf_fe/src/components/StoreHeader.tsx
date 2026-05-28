@@ -3,8 +3,8 @@
 import { ShoppingBag, UserRound } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useCart } from "@/hooks/useCart";
 import { Button } from "@/components/ui/button";
+import { useCart } from "@/hooks/useCart";
 
 const navItems = [
   { href: "/", label: "Trang chu" },
