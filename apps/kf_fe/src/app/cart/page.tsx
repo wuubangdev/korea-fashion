@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Trash2 } from "lucide-react";
 import { StoreHeader } from "@/components/StoreHeader";
+import { SafeImage } from "@/components/SafeImage";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -32,15 +33,11 @@ export default function CartPage() {
                     key={item.product.id}
                     className="grid gap-4 rounded-md border border-slate-200 bg-white p-4 sm:grid-cols-[96px_1fr_auto]"
                   >
-                    <div
-                      className="h-24 rounded-md bg-slate-100"
-                      style={{
-                        backgroundImage: item.product.imageUrl
-                          ? `url('${item.product.imageUrl}')`
-                          : undefined,
-                        backgroundPosition: "center",
-                        backgroundSize: "cover",
-                      }}
+                    <SafeImage
+                      alt={item.product.name}
+                      className="h-28 rounded-md"
+                      sizes="112px"
+                      src={item.product.imageUrl}
                     />
                     <div>
                       <div className="font-semibold">{item.product.name}</div>
