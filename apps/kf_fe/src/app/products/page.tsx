@@ -4,8 +4,8 @@ import { PackageSearch, RotateCcw } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { ProductCard } from "@/components/ProductCard";
-import { ProductPagination } from "@/components/ProductPagination";
 import { ProductFilters, type ProductFilterValues } from "@/components/ProductFilters";
+import { ProductPagination } from "@/components/ProductPagination";
 import { StoreHeader } from "@/components/StoreHeader";
 import { Button } from "@/components/ui/button";
 import { useApiResource } from "@/hooks/useApiResource";
@@ -130,10 +130,11 @@ function ProductsContent() {
   return (
     <main className="min-h-screen bg-slate-50 text-slate-950">
       <StoreHeader />
+      <section className="page-enter border-b border-stone-200 bg-white">
           <p className="text-sm font-medium uppercase text-rose-700">Cửa hàng</p>
-                Lọc nhanh theo danh mục, brand, xuất xứ, mức giá và cách sắp xếp để tìm item phù hợp.
-      <div className="mx-auto grid max-w-7xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[340px_1fr] lg:px-8">
-        <aside>
+                Lọc nhanh theo danh mục, thương hiệu, xuất xứ, mức giá và cách sắp xếp để tìm item phù hợp.
+      <div className="page-enter mx-auto grid max-w-7xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[320px_1fr] lg:px-8 xl:grid-cols-[340px_1fr]">
+        <aside className="card-enter">
           <ProductFilters
             brand={brand}
             brands={brands}
@@ -183,7 +184,7 @@ function ProductsContent() {
                   <div className="h-full w-1/3 animate-loading-bar bg-emerald-600" />
                 </div>
               ) : null}
-              <div className={`grid gap-4 sm:grid-cols-2 xl:grid-cols-3 ${products.isLoading ? "opacity-75" : ""}`}>
+              <div className={`stagger-grid grid gap-4 sm:grid-cols-2 xl:grid-cols-3 ${products.isLoading ? "opacity-75" : ""}`}>
                 {filteredProducts.map((product) => (
                   <ProductCard key={product.id} product={product} />
                 ))}
