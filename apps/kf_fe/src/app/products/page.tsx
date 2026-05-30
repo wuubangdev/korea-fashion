@@ -48,6 +48,7 @@ function ProductsContent() {
   const [page, setPage] = useState(0);
   const [size, setSize] = useState(12);
     queueMicrotask(() => {
+      setSearch(searchParams.get("search") ?? "");
       setOrigin(searchParams.get("origin") ?? "");
       setBrand(searchParams.get("brand") ?? "");
       setCategoryId(searchParams.get("categoryId") ?? "");
