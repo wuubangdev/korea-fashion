@@ -1,10 +1,10 @@
 "use client";
 
-import { ChevronDown, Heart, LogOut, Menu, Package, Search, ShoppingBag, UserRound, X } from "lucide-react";
+import { ChevronDown, Heart, LogOut, Menu, Package, Search, ShoppingBag, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { FormEvent } from "react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { SafeImage } from "@/components/SafeImage";
 import { useToast } from "@/components/ToastProvider";
 import { UserOrderBell } from "@/components/UserOrderBell";
@@ -58,6 +58,7 @@ export function StoreHeader() {
   const loginHref = useLoginRedirectHref();
   const { notify } = useToast();
   const { settings } = useSiteSettings();
+  const mobileNavigation = useRef<HTMLDetailsElement>(null);
   const [isSuggestLoading, setIsSuggestLoading] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [session, setSession] = useState<SessionState>({ avatarUrl: "", token: null, username: "" });
@@ -195,10 +196,14 @@ export function StoreHeader() {
     };
   }, [searchTerm]);
 
+  function closeMobileNavigation() {
+    if (mobileNavigation.current) mobileNavigation.current.open = false;
+  }
+
   function handleLogout() {
     clearAuthSession();
     setSession({ avatarUrl: "", token: null, username: "" });
-    setIsOpen(false);
+    closeMobileNavigation();
     notify({
       message: "Phiên đăng nhập đã được kết thúc.",
       title: "Đã đăng xuất",
@@ -217,7 +222,7 @@ export function StoreHeader() {
     if (keyword.length >= 2) {
       void storefrontApi.recordSearchKeyword(keyword).catch(() => undefined);
     }
-    setIsOpen(false);
+    closeMobileNavigation();
     setShowSuggestions(false);
     if (keywordOverride !== undefined) {
       setSearchTerm(keyword);
@@ -226,7 +231,7 @@ export function StoreHeader() {
   }
 
   function openProductSuggestion(product: Product) {
-    setIsOpen(false);
+    closeMobileNavigation();
     setShowSuggestions(false);
     setSearchTerm(product.name);
     router.push(`/products/${product.slug || product.id}`);
@@ -235,7 +240,7 @@ export function StoreHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-stone-200 bg-white/90 shadow-sm shadow-stone-950/5 backdrop-blur-xl">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
-        <Link href="/" className="flex min-w-0 items-center gap-3" onClick={() => setIsOpen(false)}>
+        <Link href="/" className="flex min-w-0 items-center gap-3" onClick={closeMobileNavigation}>
           <span className="min-w-0">
             <span className="block truncate text-lg font-semibold tracking-normal text-stone-950">{settings.siteName}</span>
             <span className="hidden truncate text-xs font-medium uppercase text-rose-700 sm:block">Seoul everyday wear</span>
@@ -266,8 +271,7 @@ export function StoreHeader() {
                 <span className="block px-3 py-2 text-stone-400">Chưa có danh mục</span>
               )}
             </div>
-            alt="Korea Fashion"
-            width={165}
+          </div>
 
           <div className="group relative">
             <Link href="/products" className="link-hover inline-flex items-center gap-1 py-2 transition hover:text-stone-950">
@@ -289,8 +293,7 @@ export function StoreHeader() {
                 <span className="block px-3 py-2 text-stone-400">Chưa có thương hiệu</span>
               )}
             </div>
-            className="h-9 w-auto"
-          />
+          </div>
 
           {staticNavItems.map((item) => (
             <Link key={item.href} href={item.href} className="link-hover transition hover:text-stone-950">
@@ -391,64 +394,76 @@ export function StoreHeader() {
             <MiniCart />
           </div>
 
-            {isOpen ? <X aria-hidden className="h-4 w-4" /> : <Menu aria-hidden className="h-4 w-4" />}
+          <details className="md:hidden" ref={mobileNavigation}>
+            <summary aria-label="Điều hướng cửa hàng" className="grid h-9 w-9 cursor-pointer list-none place-items-center rounded-md hover:bg-stone-100 [&::-webkit-details-marker]:hidden">
+              <Menu aria-hidden className="h-4 w-4" />
+            </summary>
+            <nav aria-label="Điều hướng trên điện thoại" className="absolute inset-x-0 top-full grid max-h-[75vh] gap-2 overflow-y-auto border-b border-stone-200 bg-white px-4 py-3 text-sm font-medium text-stone-700 shadow-lg">
+              <div className="relative mb-1">
+                <form className="flex items-center rounded-md border border-stone-200 bg-stone-50 px-2 py-1.5" onSubmit={handleSearch}>
+                  <Search aria-hidden className="h-4 w-4 shrink-0 text-stone-400" />
+                  <input
+                    aria-label="Tìm sản phẩm"
+                    autoComplete="off"
+                    className="min-w-0 flex-1 bg-transparent px-2 text-sm text-stone-800 outline-none placeholder:text-stone-400"
+                    placeholder="Tìm sản phẩm"
+                    value={searchTerm}
+                    onBlur={() => window.setTimeout(() => setShowSuggestions(false), 120)}
+                    onChange={(event) => setSearchTerm(event.target.value)}
+                    onFocus={() => setShowSuggestions(true)}
+                  />
+                  <Button className="h-8 px-2" size="sm" type="submit" variant="ghost">
+                    Tìm
+                  </Button>
+                </form>
+                <SearchSuggestions
+                  isLoading={isSuggestLoading}
+                  keyword={searchTerm}
+                  popularKeywords={popularKeywords}
+                  products={suggestions}
+                  visible={showSuggestions}
+                  onSearchAll={openSearchResults}
+                  onSelectKeyword={openSearchResults}
+                  onSelect={openProductSuggestion}
+                />
+              </div>
+              <Link href="/products" className="rounded-md px-3 py-2 hover:bg-stone-100" onClick={closeMobileNavigation}>
+                Tất cả sản phẩm
+              </Link>
+              {categories.map((category) => (
+                <Link
+                  key={category.id}
+                  href={getCategoryHref(category)}
+                  className="rounded-md px-6 py-2 text-stone-600 hover:bg-stone-100"
+                  onClick={closeMobileNavigation}
+                >
+                  {category.name}
+                </Link>
+              ))}
+              {brands.map((brand) => (
+                <Link
+                  key={brand}
+                  href={getBrandHref(brand)}
+                  className="rounded-md px-3 py-2 hover:bg-stone-100"
+                  onClick={closeMobileNavigation}
+                >
+                  Thương hiệu: {brand}
+                </Link>
+              ))}
+              {staticNavItems.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="rounded-md px-3 py-2 hover:bg-stone-100"
+                  onClick={closeMobileNavigation}
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </nav>
+          </details>
         </div>
       </div>
-
-        <div className="animate-in border-t border-stone-200 bg-white px-4 py-3 shadow-lg shadow-stone-950/5 md:hidden">
-          <nav className="mx-auto grid max-w-7xl gap-2 text-sm font-medium text-stone-700">
-            <div className="relative mb-1">
-              <form className="flex items-center rounded-md border border-stone-200 bg-stone-50 px-2 py-1.5" onSubmit={handleSearch}>
-                <Search aria-hidden className="h-4 w-4 shrink-0 text-stone-400" />
-                <input
-                  aria-label="Tìm sản phẩm"
-                  autoComplete="off"
-                  className="min-w-0 flex-1 bg-transparent px-2 text-sm text-stone-800 outline-none placeholder:text-stone-400"
-                  placeholder="Tìm sản phẩm"
-                  value={searchTerm}
-                  onBlur={() => window.setTimeout(() => setShowSuggestions(false), 120)}
-                  onChange={(event) => setSearchTerm(event.target.value)}
-                  onFocus={() => setShowSuggestions(true)}
-                />
-                <Button className="h-8 px-2" size="sm" type="submit" variant="ghost">
-                  Tìm
-                </Button>
-              </form>
-              <SearchSuggestions
-                isLoading={isSuggestLoading}
-                keyword={searchTerm}
-                popularKeywords={popularKeywords}
-                products={suggestions}
-                visible={showSuggestions}
-                onSearchAll={openSearchResults}
-                onSelectKeyword={openSearchResults}
-                onSelect={openProductSuggestion}
-              />
-            </div>
-            <Link href="/products" className="rounded-md px-3 py-2 hover:bg-stone-100" onClick={() => setIsOpen(false)}>
-              Tất cả sản phẩm
-            </Link>
-            {categories.map((category) => (
-              <Link
-                key={category.id}
-                href={getCategoryHref(category)}
-                className="rounded-md px-6 py-2 text-stone-600 hover:bg-stone-100"
-                onClick={() => setIsOpen(false)}
-              >
-                {category.name}
-              </Link>
-            ))}
-            {brands.map((brand) => (
-              <Link
-                key={brand}
-                href={getBrandHref(brand)}
-                className="rounded-md px-3 py-2 hover:bg-stone-100"
-                onClick={() => setIsOpen(false)}
-              >
-                Thương hiệu: {brand}
-              </Link>
-            ))}
-            {staticNavItems.map((item) => (
     </header>
   );
 }

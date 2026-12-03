@@ -16,7 +16,7 @@ export function ProductDetailClient({ productId }: { productId: string }) {
   const currentProduct = product.data;
 
   return (
-    <main className="min-h-screen bg-stone-50 text-stone-950">
+    <main className="min-h-screen bg-slate-50 text-slate-950">
       <StoreHeader />
       <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
         {product.error ? (

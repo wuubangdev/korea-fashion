@@ -41,7 +41,7 @@ export function HomeMembershipBanner() {
               Thành viên Korea Fashion
             </div>
             <h2 className="mt-5 max-w-xl text-3xl font-semibold leading-tight tracking-normal sm:text-4xl">
-              Nhận ưu đãi cho đơn hàng đầu tiên
+              Quyền lợi thành viên
             </h2>
             <p className="mt-4 max-w-lg text-sm leading-6 text-stone-600 sm:text-base">
               Tạo tài khoản để giữ lại sản phẩm yêu thích, quản lý đơn hàng và nhận các quyền lợi dành riêng cho thành viên.

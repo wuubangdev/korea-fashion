@@ -9,21 +9,18 @@ const collections = [
     badge: "Office edit",
     href: "/products?occasion=office",
     image: "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=900&q=80",
-    text: "Blazer, sơ mi và chân váy gọn form cho ngày đi làm.",
     title: "Tối giản công sở",
   },
   {
-    badge: "Campus casual",
+    badge: "Campus edit",
     href: "/products?occasion=campus",
     image: "https://images.unsplash.com/photo-1485968579580-b6d095142e6e?auto=format&fit=crop&w=900&q=80",
-    text: "Áo knit, cardigan và denim dễ phối cho đi học.",
     title: "Đi học hằng ngày",
   },
   {
     badge: "Weekend soft",
     href: "/products?occasion=weekend",
     image: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=900&q=80",
-    text: "Set mềm, váy xếp ly và phụ kiện nhẹ cho cuối tuần.",
     title: "Cuối tuần nhẹ nhàng",
   },
 ];
@@ -92,7 +89,6 @@ function CollectionCard({
           <h3 className={`${featured ? "text-4xl" : "text-2xl"} font-semibold leading-tight tracking-normal`}>
             {collection.title}
           </h3>
-          <p className="mt-3 max-w-md text-sm leading-6 text-white/74">{collection.text}</p>
         </div>
       </div>
     </Link>

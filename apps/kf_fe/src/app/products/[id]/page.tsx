@@ -7,6 +7,7 @@ import { ProductDetailClient } from "./ProductDetailClient";
 type ProductDetailPageProps = {
   params: Promise<{ id: string }>;
 };
+
 export async function generateMetadata({ params }: ProductDetailPageProps): Promise<Metadata> {
   const { id } = await params;
 

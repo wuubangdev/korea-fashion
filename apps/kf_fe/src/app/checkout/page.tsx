@@ -4,11 +4,13 @@ import { FormEvent, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, CreditCard, MapPin, PackageCheck, Phone, ShieldCheck, ShoppingBag, TicketPercent, Truck, UserRound, X, type LucideIcon } from "lucide-react";
 import { SafeImage } from "@/components/SafeImage";
+import { StoreFooter } from "@/components/StoreFooter";
 import { StoreHeader } from "@/components/StoreHeader";
 import { useToast } from "@/components/ToastProvider";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
 import { useCart } from "@/hooks/useCart";
 import { accountApi, ordersApi, storefrontApi } from "@/lib/api";
 import { AUTH_TOKEN_KEY } from "@/lib/auth";
@@ -253,19 +255,19 @@ export default function CheckoutPage() {
   return (
     <main className="min-h-screen bg-slate-50 text-slate-950">
       <StoreHeader />
-        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-8 sm:px-6 lg:flex-row lg:items-end lg:justify-between lg:px-8">
-          <div>
-            <p className="text-sm font-medium uppercase text-rose-700">Checkout</p>
-            <h1 className="mt-2 text-3xl font-semibold tracking-normal">Thanh toan</h1>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-stone-600">
-              Kiem tra thong tin nhan hang, phuong thuc giao hang va tom tat don truoc khi xac nhan.
-            </p>
-          </div>
-          <div className="grid grid-cols-3 gap-2 text-xs text-stone-600 sm:w-[420px]">
-            <Step active icon={UserRound} label="Thong tin" />
-            <Step active={Boolean(deliveryAddress)} icon={Truck} label="Giao hang" />
-            <Step active={Boolean(createdOrder)} icon={CheckCircle2} label="Hoan tat" />
-          </div>
+      <header className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-8 sm:px-6 lg:flex-row lg:items-end lg:justify-between lg:px-8">
+        <div>
+          <h1 className="mt-2 text-3xl font-semibold tracking-normal">Thanh toan</h1>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-stone-600">
+            Kiem tra thong tin nhan hang, phuong thuc giao hang va tom tat don truoc khi xac nhan.
+          </p>
+        </div>
+        <div className="grid grid-cols-3 gap-2 text-xs text-stone-600 sm:w-[420px]">
+          <Step active icon={UserRound} label="Thong tin" />
+          <Step active={Boolean(deliveryAddress)} icon={Truck} label="Giao hang" />
+          <Step active={Boolean(createdOrder)} icon={CheckCircle2} label="Hoan tat" />
+        </div>
+      </header>
 
       <div className="mx-auto grid max-w-7xl gap-6 px-4 py-8 sm:px-6 lg:grid-cols-[minmax(0,1fr)_390px] lg:px-8">
         <div className="space-y-6">
@@ -274,7 +276,9 @@ export default function CheckoutPage() {
               <CardContent className="p-6 text-emerald-900">
                 <CheckCircle2 className="h-11 w-11" />
                 <h2 className="mt-4 text-xl font-semibold">Dat hang thanh cong</h2>
+                <p className="mt-2 text-sm leading-6">
                   Ma don hang: <span className="font-semibold">{createdOrder.orderCode || `#${createdOrder.id}`}</span>. Shop se xac nhan va cap nhat trang thai giao hang som.
+                </p>
                 <div className="mt-5 flex flex-wrap gap-2">
                   <Button asChild>
                     <Link href={`/payment-status/${createdOrder.id}`}>Theo doi thanh toan</Link>
@@ -319,7 +323,7 @@ export default function CheckoutPage() {
                     <CheckoutField icon={MapPin} label="Dia chi chi tiet">
                       <Input value={form.address} onChange={(event) => updateField("address", event.target.value)} placeholder="So nha, ten duong" required />
                     </CheckoutField>
-                  />
+                  </div>
                 </div>
 
                 <div className="grid gap-4 md:grid-cols-2">
@@ -330,6 +334,7 @@ export default function CheckoutPage() {
                           {item.name || optionId(item)} {Number(item.fee ?? 0) > 0 ? `- ${formatMoney(item.fee)}` : ""}
                         </option>
                       ))}
+                    </Select>
                   </CheckoutField>
                   <CheckoutField icon={CreditCard} label="Phuong thuc thanh toan">
                     <Select value={form.paymentMethodId} onChange={(event) => updateField("paymentMethodId", event.target.value)}>
@@ -437,7 +442,7 @@ export default function CheckoutPage() {
                   <div className="border-t border-stone-200 pt-3">
                     <PriceLine strong label="Tong cong" value={formatMoney(grandTotal)} />
                     <p className="mt-2 text-xs leading-5 text-stone-500">Mien phi van chuyen cho don tu 1.000.000 VND.</p>
-                  {formatMoney(cart.total)}
+                  </div>
                 </div>
               )}
             </CardContent>
@@ -456,6 +461,7 @@ export default function CheckoutPage() {
           </Card>
         </aside>
       </div>
+      <StoreFooter />
     </main>
   );
 }

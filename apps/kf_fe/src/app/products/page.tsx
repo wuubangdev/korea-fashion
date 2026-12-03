@@ -1,6 +1,5 @@
 "use client";
 
-import { PackageSearch, RotateCcw } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { ProductCard } from "@/components/ProductCard";
@@ -47,6 +46,8 @@ function ProductsContent() {
   const [maxPrice, setMaxPrice] = useState("");
   const [page, setPage] = useState(0);
   const [size, setSize] = useState(12);
+
+  useEffect(() => {
     queueMicrotask(() => {
       setSearch(searchParams.get("search") ?? "");
       setOrigin(searchParams.get("origin") ?? "");
@@ -131,9 +132,6 @@ function ProductsContent() {
   return (
     <main className="min-h-screen bg-slate-50 text-slate-950">
       <StoreHeader />
-      <section className="page-enter border-b border-stone-200 bg-white">
-          <p className="text-sm font-medium uppercase text-rose-700">Cửa hàng</p>
-                Lọc nhanh theo danh mục, thương hiệu, xuất xứ, mức giá và cách sắp xếp để tìm item phù hợp.
       <div className="page-enter mx-auto grid max-w-7xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[320px_1fr] lg:px-8 xl:grid-cols-[340px_1fr]">
         <aside className="card-enter">
           <ProductFilters
@@ -153,6 +151,15 @@ function ProductsContent() {
         </aside>
 
         <section>
+          <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h1 className="text-2xl font-semibold tracking-tight">San pham</h1>
+              <p className="mt-1 text-sm text-slate-600">
+                Lọc nhanh theo danh mục, thương hiệu, xuất xứ, mức giá và cách sắp xếp để tìm item phù hợp.
+              </p>
+            </div>
+            <Button variant="outline" onClick={products.revalidate}>Tai lai</Button>
+          </div>
           <div className="mb-5">
             <ProductPagination
               page={page}
@@ -166,7 +173,7 @@ function ProductsContent() {
 
           {products.error ? (
             <div className="mb-5 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
-              {products.error}. Hay dang nhap admin de co token neu API dang bao ve route.
+              {products.error}
             </div>
           ) : null}
 
@@ -175,8 +182,11 @@ function ProductsContent() {
               {Array.from({ length: 6 }).map((_, index) => (
                 <div key={index} className="h-96 animate-pulse rounded-lg bg-stone-200" />
               ))}
-                  Thử bỏ bớt bộ lọc, đổi từ khóa tìm kiếm hoặc tải lại danh sách.
-                <Button className="mt-5" variant="outline" onClick={resetFilters}>
+            </div>
+          ) : filteredProducts.length === 0 ? (
+            <div className="space-y-3 rounded-md bg-white p-6">
+              <p>Thử bỏ bớt bộ lọc, đổi từ khóa tìm kiếm hoặc tải lại danh sách.</p>
+              <Button variant="outline" onClick={resetFilters}>Xoa bo loc</Button>
             </div>
           ) : (
             <div className="relative">

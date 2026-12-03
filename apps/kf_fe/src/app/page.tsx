@@ -5,7 +5,9 @@ import { HomeHero } from "@/components/home/HomeHero";
 import { HomeMembershipBanner } from "@/components/home/HomeMembershipBanner";
 import { HomeProductSection } from "@/components/home/HomeProductSection";
 import { HomeValues } from "@/components/home/HomeValues";
+import { StoreFooter } from "@/components/StoreFooter";
 import { StoreHeader } from "@/components/StoreHeader";
+
 export default function Home() {
   return (
     <main className="min-h-screen bg-white text-slate-950">
@@ -36,4 +38,7 @@ export default function Home() {
         tone="muted"
       />
       <HomeMembershipBanner />
+      <StoreFooter />
     </main>
+  );
+}

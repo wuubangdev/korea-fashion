@@ -2,7 +2,7 @@
 
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
-import { useSiteSettings } from "@/hooks/useSiteSettings";
+import { fallbackSiteSettings, useSiteSettings } from "@/hooks/useSiteSettings";
 
 export function HomeHero() {
   const { settings } = useSiteSettings();
@@ -32,8 +32,7 @@ export function HomeHero() {
             Korean fashion cho nhịp sống hằng ngày.
           </h1>
           <p className="mt-6 max-w-xl text-base leading-7 text-white/72 sm:text-lg">
-            {settings.siteDescription ||
-              "Thời trang Hàn Quốc tối giản, dễ phối và phù hợp cho lịch trình hằng ngày: đi học, đi làm, cà phê hoặc dạo phố."}
+            {settings.siteDescription || fallbackSiteSettings.siteDescription}
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link
@@ -52,11 +51,6 @@ export function HomeHero() {
               Giỏ hàng
             </Link>
           </div>
-          <div className="mt-10 grid max-w-xl grid-cols-3 overflow-hidden rounded-lg border border-white/12 bg-white/10 text-sm shadow-xl shadow-black/10 backdrop-blur">
-            <Metric value="120+" label="mẫu mới" />
-            <Metric value="24h" label="xử lý đơn" />
-            <Metric value="7 ngày" label="đổi size" />
-          </div>
         </div>
 
         <div className="relative grid gap-4 sm:grid-cols-[1fr_0.72fr]">
@@ -71,36 +65,19 @@ export function HomeHero() {
               }}
             />
           </div>
-          <div className="grid gap-4">
-            <div className="soft-shine min-h-[210px] overflow-hidden rounded-lg bg-stone-800 shadow-xl shadow-black/25 ring-1 ring-white/10 transition duration-500 hover:shadow-black/40">
-              <div className="flex h-full min-h-[210px] w-full">
-                <div
-                  className="hero-slide-horizontal h-full min-h-[210px] shrink-0 bg-cover bg-center"
-                  style={{
-                    backgroundImage:
-                      "linear-gradient(90deg, transparent 0 48%, rgba(12,10,9,0.18) 50%, transparent 52%), url('https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=800&q=85'), url('https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=800&q=85')",
-                  }}
-                />
-              </div>
-            </div>
-            <div className="rounded-lg border border-white/10 bg-white/10 p-4 shadow-xl shadow-black/20 backdrop-blur transition duration-500 hover:border-white/20 hover:bg-white/15">
-              <div className="text-sm font-semibold">Gợi ý hôm nay</div>
-              <p className="mt-1 text-sm leading-6 text-white/70">
-                Cardigan mỏng, chân váy xếp ly và túi mini cho outfit nhẹ nhàng.
-              </p>
+          <div className="soft-shine min-h-[210px] overflow-hidden rounded-lg bg-stone-800 shadow-xl shadow-black/25 ring-1 ring-white/10 transition duration-500 hover:shadow-black/40">
+            <div className="flex h-full min-h-[210px] w-full">
+              <div
+                className="hero-slide-horizontal h-full min-h-[210px] shrink-0 bg-cover bg-center"
+                style={{
+                  backgroundImage:
+                    "linear-gradient(90deg, transparent 0 48%, rgba(12,10,9,0.18) 50%, transparent 52%), url('https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=800&q=85'), url('https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=800&q=85')",
+                }}
+              />
             </div>
           </div>
         </div>
       </div>
     </section>
-  );
-}
-
-function Metric({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="border-r border-white/10 p-4 last:border-r-0">
-      <div className="text-xl font-semibold">{value}</div>
-      <div className="mt-1 text-xs font-medium uppercase text-white/52">{label}</div>
-    </div>
   );
 }

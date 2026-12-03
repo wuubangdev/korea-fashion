@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { Trash2 } from "lucide-react";
-import { StoreHeader } from "@/components/StoreHeader";
 import { SafeImage } from "@/components/SafeImage";
+import { StoreFooter } from "@/components/StoreFooter";
+import { StoreHeader } from "@/components/StoreHeader";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -35,8 +36,8 @@ export default function CartPage() {
                   >
                     <SafeImage
                       alt={item.product.name}
-                      className="h-28 rounded-md"
-                      sizes="112px"
+                      className="h-24 rounded-md"
+                      sizes="96px"
                       src={item.product.imageUrl}
                     />
                     <div>
@@ -83,16 +84,19 @@ export default function CartPage() {
               <span>{formatMoney(cart.total)}</span>
             </div>
             <div className="grid gap-3 pt-2">
-            <Link href="/checkout" className="block">
-              <Button className="w-full" disabled={cart.items.length === 0}>
-            <Link href="/products" className="block">
-                Dat hang
-              </Button>
-            </Link>
+              <Link href="/checkout" className="block">
+                <Button className="w-full" disabled={cart.items.length === 0}>
+                  Dat hang
+                </Button>
+              </Link>
+              <Link href="/products" className="block">
+                <Button className="w-full" variant="outline">Chon san pham</Button>
+              </Link>
             </div>
           </CardContent>
         </Card>
       </div>
+      <StoreFooter />
     </main>
   );
 }
